@@ -13,11 +13,14 @@ class DvdController extends Controller
      * ===========1================
      * Buat fungsi index yang mengembalikan semua data dvd
      */
+    
+
     public function index()
     {
         // ambil semua data dvd
         // $dvds = ....
-
+        $dvds = Dvd::all();
+    return DvdResource::collection($dvds);
         // return koleksi dvd
         // return ....
     }
@@ -30,18 +33,33 @@ class DvdController extends Controller
     {
         // Request body berisi title, director dan year
         $validator = Validator::make($request->all(), [
-            
+            'title' => 'required',
+            'director' => 'required',
+            'year' => 'required',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
+                'message' => 'Validation Error',
+                'errors' => $validator->errors(),
+                
                 // 'success' => false,
+                
                 // 'errors' => ....
+
             ], 422);
         }
 
         // Buat data dvd
+
+        
         // $dvd = ....
+        $dvd = Dvd::create($validator->validated());
+
+         return (new DvdResource($dvd))
+                ->additional(['message' => 'Dvd created successfully'])
+                ->response()
+                ->setStatusCode(201);
 
         // return dvd yang dibuat sebagai resource
         // return ....
@@ -52,13 +70,24 @@ class DvdController extends Controller
      * ===========3================
      * Buat fungsi show untuk menampilkan satu data dvd berdasarkan ID
      */
+
     public function show(string $id)
     {
+        $dvd = Dvd::find($id);
+        if ($dvd) {
+            return new DvdResource($dvd);
+        } else {
+            return response()->json([
+                'message' => 'Dvd not found'
+            ], 404);
+        }
         // Cari data dvd berdasarkan ID
         // $dvd = ....
 
         if (!$dvd) {
             return response()->json([
+                'success' => false,
+                'message' => 'Dvd not found',
                 // 'success' => false,
                 // 'message' => ....
             ], 404);
@@ -66,6 +95,8 @@ class DvdController extends Controller
 
         // return dvd sebagai resource
         // return ....
+        return new DvdResource($dvd);
+
     }
 
     /**
@@ -76,32 +107,38 @@ class DvdController extends Controller
     {
         // Request body berisi title, director dan year
         $validator = Validator::make($request->all(), [
+            'title' => 'sometimes|required|string|max:255',
+            'director' => 'sometimes|required|string|max:255',
+            'year' => 'sometimes|required|integer|min:1900|max:' . date('Y'),
             
         ]);
 
         // Cari data dvd berdasarkan ID
-        // $dvd = ....
+
+         $dvd = dvd::find($id);
 
         if (!$dvd) {
             return response()->json([
-                // 'success' => false,
-                // 'message' => ....
+                 'success' => false,
+                 'message' => 'Dvd not found',
             ], 404);
         }
 
 
         if ($validator->fails()) {
             return response()->json([
-                // 'success' => false,
-                // 'errors' => ....
+                'success' => false,
+                 'errors' => $validator->errors(),
             ], 422);
         }
 
         // Update data dvd
-        // $dvd->....
+         $dvd->update($validator->validated());
 
         // return dvd yang diupdate sebagai resource
         // return ....
+        return (new DvdResource($dvd))
+                ->additional(['message' => 'Dvd updated successfully']);
     }
 
     /**
@@ -111,19 +148,24 @@ class DvdController extends Controller
     public function destroy(string $id)
     {
         // Cari data dvd berdasarkan ID
-        // $dvd = ....
+         $dvd = dvd::find($id); 
 
         if (!$dvd) {
             return response()->json([
-                // 'success' => false,
-                // 'message' => ....
+                'success' => false,
+                'message' => 'Dvd not found',
             ], 404);
         }
 
         // Hapus data dvd
+            $dvd->delete();
         // $dvd->....
 
         // return message sukses
+        return response()->json([
+            'message' => 'Dvd deleted successfully',
+        ]);
+        
         // return ....
     }
 }
