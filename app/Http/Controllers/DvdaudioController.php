@@ -16,10 +16,12 @@ class DvdaudioController extends Controller
     public function index()
     {
         // ambil semua data dvdaudio
-        // $dvdaudios = ....
+        $dvdaudios = dvdaudios::all();
+        
 
         // return koleksi dvdaudio
         // return ....
+        return ItemResource::collection($items);
     }
 
     /**
@@ -30,21 +32,29 @@ class DvdaudioController extends Controller
     {
         // Request body berisi title, artist dan year
         $validator = Validator::make($request->all(), [
+            'title' => 'required|string|max:255',
+            'artist' => 'nullable|string',
+            'year' => 'required|integer|min:0',
             
         ]);
 
         if ($validator->fails()) {
             return response()->json([
-                // 'success' => false,
-                // 'errors' => ....
+                'success' => false,
+                'errors' => $validator->errors()
             ], 422);
         }
 
         // Buat data dvdaudio
         // $dvdaudio = ....
+        $dvdaudio = dvdaudio::create($validator->validated);
 
         // return dvdaudio yang dibuat sebagai resource
-        // return ....
+        return (new ItemResource($dvdaudio))
+        ->additional(['message' => 'dvdaudio updated succesfully'])
+        ->response()
+        ->setStatusCode(201);
+
 
     }
 
@@ -55,17 +65,23 @@ class DvdaudioController extends Controller
     public function show(string $id)
     {
         // Cari data dvdaudio berdasarkan ID
-        // $dvdaudio = ....
+        $dvdaudio = dvdaudio::find($id);
+        if (!$dvdaudio) {
+            return response()->json(['message' => 'dvdaudio not found'], 404);
+        }
+        
+
 
         if (!$dvdaudio) {
             return response()->json([
-                // 'success' => false,
-                // 'message' => ....
+                'success' => false,
+                'message' => 'please check your request'
             ], 404);
         }
 
         // return dvdaudio sebagai resource
         // return ....
+        return new ItemResource($dvdaudio);
     }
 
     /**
@@ -76,32 +92,39 @@ class DvdaudioController extends Controller
     {
         // Request body berisi title, artist dan year
         $validator = Validator::make($request->all(), [
-            
+            'title' => 'sometimes|required|string|max:255',
+            'artist' => 'sometimes|nullable|string',
+            'year' => 'sometimes|required|integer|min:0',
         ]);
 
         // Cari data dvdaudio berdasarkan ID
-        // $dvdaudio = ....
+        $dvdaudio = dvdaudio::find($id);
+
 
         if (!$dvdaudio) {
             return response()->json([
-                // 'success' => false,
-                // 'message' => ....
+                'success' => false,
+                'message' => 'please check your request',
             ], 404);
         }
 
 
         if ($validator->fails()) {
             return response()->json([
-                // 'success' => false,
-                // 'errors' => ....
+                'success' => false,
+                'errors' => $validator->errors()
             ], 422);
         }
 
         // Update data dvdaudio
-        // $dvdaudio->....
+        $dvdaudio->update($validator->validated());
 
         // return dvdaudio yang diupdate sebagai resource
         // return ....
+        return (new ItemResource($item))
+                    ->additional(['message' => 'item updated succesfully'])
+                    ->response()
+                    ->setStatusCode(200);
     }
 
     /**
@@ -111,19 +134,20 @@ class DvdaudioController extends Controller
     public function destroy(string $id)
     {
         // Cari data dvdaudio berdasarkan ID
-        // $dvdaudio = ....
+        $dvdaudio = dvdaudio::find($id);
 
         if (!$dvdaudio) {
             return response()->json([
-                // 'success' => false,
-                // 'message' => ....
+                'success' => false,
+                'message' => 'item not found',
             ], 404);
         }
 
         // Hapus data dvdaudio
-        // $dvdaudio->....
+        $dvdaudio->delete();
 
         // return message sukses
         // return ....
+        return response()->json(['message' => 'item deleted succesfully'], 200);
     }
 }
