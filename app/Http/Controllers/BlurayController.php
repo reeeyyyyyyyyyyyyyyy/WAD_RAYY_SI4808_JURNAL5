@@ -17,9 +17,11 @@ class BlurayController extends Controller
     {
         // ambil semua data bluray
         // $blurays = ....
+        $Blueray = Bluray::all();
 
         // return koleksi bluray
         // return ....
+        return BlurayResource::collection($Blueray);
     }
 
     /**
@@ -30,21 +32,32 @@ class BlurayController extends Controller
     {
         // Request body berisi title, director dan year
         $validator = Validator::make($request->all(), [
-            
+            'title' => 'required|string|max:255',
+            'director' => 'required|string|max:255',
+            'year' => 'required|date_format:Y',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
                 // 'success' => false,
+                'success' => false,
                 // 'errors' => ....
+               'errors' => $validator->errors()
             ], 422);
         }
 
         // Buat data bluray
         // $bluray = ....
+        $bluray = BluRay::create([
+            'title' => $request->title,
+            'director' => $request->director,
+            'year' => $request->year,
+        ]);
 
         // return bluray yang dibuat sebagai resource
         // return ....
+        return response()->json($bluray, 201);
+
 
     }
 
@@ -55,17 +68,20 @@ class BlurayController extends Controller
     public function show(string $id)
     {
         // Cari data bluray berdasarkan ID
-        // $bluray = ....
+        $bluray = BluRay::find($id);
 
         if (!$bluray) {
             return response()->json([
                 // 'success' => false,
+                'success' => false,
                 // 'message' => ....
+                'message' => 'Data blueray tidak ditemukan'
             ], 404);
         }
 
         // return bluray sebagai resource
         // return ....
+        return response()->json($bluray);
     }
 
     /**
@@ -76,16 +92,21 @@ class BlurayController extends Controller
     {
         // Request body berisi title, director dan year
         $validator = Validator::make($request->all(), [
-            
+            'title' => 'required|string|max:255',
+            'director' => 'required|string|max:255',
+            'year' => 'required|date_format:Y',
         ]);
 
         // Cari data bluray berdasarkan ID
         // $bluray = ....
+        $bluray = BluRay::find($id);
 
         if (!$bluray) {
             return response()->json([
                 // 'success' => false,
+                'success' => false,
                 // 'message' => ....
+                'message' => 'Data blueray tidak ditemukan'
             ], 404);
         }
 
@@ -93,15 +114,23 @@ class BlurayController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 // 'success' => false,
+                'success' => false,
                 // 'errors' => ....
+                'errors' =>$validator->errors()
             ], 422);
         }
 
         // Update data bluray
         // $bluray->....
+        $bluray->update([
+            'title' => $request->title,
+            'director' => $request->director,
+            'year' => $request->year,
+        ]);
 
         // return bluray yang diupdate sebagai resource
         // return ....
+        return response()->json($bluray);
     }
 
     /**
@@ -112,18 +141,26 @@ class BlurayController extends Controller
     {
         // Cari data bluray berdasarkan ID
         // $bluray = ....
+        $bluray = BluRay::find($id);
 
         if (!$bluray) {
             return response()->json([
                 // 'success' => false,
+                'success' => false,
                 // 'message' => ....
+                'message' => 'Data blueray tidak ditemukan'
             ], 404);
         }
 
         // Hapus data bluray
         // $bluray->....
+        $bluray->delete();
 
         // return message sukses
         // return ....
+        return response()->json([
+            'success' => true,
+            'message' => 'Data bluray berhasil dihapus'
+        ]);
     }
 }
