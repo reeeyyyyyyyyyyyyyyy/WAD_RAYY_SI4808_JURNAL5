@@ -14,7 +14,9 @@ use App\Http\Controllers\AuthController;
 /**
  * =============1================
  * unprotected routes for user registration and login
- */
+ */ 
+    Route::apiResource('dvd', DvdController::class);
+
 
 
 
