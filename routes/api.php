@@ -15,7 +15,7 @@ use App\Http\Controllers\AuthController;
  * =============1================
  * unprotected routes for user registration and login
  */
-
+Route::apiResource('cassette', CassetteController::class);
 
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -23,6 +23,7 @@ Route::middleware('auth:sanctum')->group(function () {
      * ============2================
      * user logout route
      */
+    
 
     /**
      * ============4================

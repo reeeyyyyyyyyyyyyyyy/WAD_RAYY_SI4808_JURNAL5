@@ -17,9 +17,11 @@ class CassetteController extends Controller
     {
         // ambil semua data cassette
         // $cassettes = ....
+        $cassette = Cassette::all();
 
         // return koleksi cassette
         // return ....
+        return CassetteResource::collection($cassette);
     }
 
     /**
@@ -36,15 +38,23 @@ class CassetteController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 // 'success' => false,
+                'message' => 'Please check your request',
                 // 'errors' => ....
+                'error' => $validator->errors()
             ], 422);
         }
 
         // Buat data cassette
         // $cassette = ....
+        $cassette = Cassette::create($validator->validated());
 
         // return cassette yang dibuat sebagai resource
         // return ....
+        return (new CassetteResource($cassette))
+        ->additional(['message' => 'Cassette created succesfully'])
+        ->response()
+        ->setStatusCode(201);
+
 
     }
 
@@ -56,9 +66,10 @@ class CassetteController extends Controller
     {
         // Cari data cassette berdasarkan ID
         // $cassette = ....
+        $cassette = Cassette::find($id);
 
         if (!$cassette) {
-            return response()->json([
+            return response()->json(['message' => 'Cassette not found'
                 // 'success' => false,
                 // 'message' => ....
             ], 404);
@@ -66,6 +77,7 @@ class CassetteController extends Controller
 
         // return cassette sebagai resource
         // return ....
+        return new CassetteResource($Cassette);
     }
 
     /**
@@ -81,11 +93,13 @@ class CassetteController extends Controller
 
         // Cari data cassette berdasarkan ID
         // $cassette = ....
+        $cassette - Cassette::find($id);
 
         if (!$cassette) {
-            return response()->json([
+            return response()->json(['message' => 'Cassette not found'
                 // 'success' => false,
                 // 'message' => ....
+                
             ], 404);
         }
 
@@ -94,14 +108,22 @@ class CassetteController extends Controller
             return response()->json([
                 // 'success' => false,
                 // 'errors' => ....
+                'mesagge' => 'Please check your request ',
+                "errors" =>$vallidator->errors()
             ], 422);
         }
 
         // Update data cassette
         // $cassette->....
 
+        $cassette->update(validator->validated());
+
         // return cassette yang diupdate sebagai resource
         // return ....
+        return (new CassetteResource($Cassette))
+        ->additional(['message' => 'Cassette created succesfully'])
+        ->response()
+        ->setStatusCode(200);
     }
 
     /**
@@ -112,9 +134,10 @@ class CassetteController extends Controller
     {
         // Cari data cassette berdasarkan ID
         // $cassette = ....
+        $cassette = Cassette::find($id);
 
         if (!$cassette) {
-            return response()->json([
+            return response()->json(['message' => 'Cassette not found'
                 // 'success' => false,
                 // 'message' => ....
             ], 404);
@@ -122,8 +145,10 @@ class CassetteController extends Controller
 
         // Hapus data cassette
         // $cassette->....
+        cassette->delete();
 
         // return message sukses
         // return ....
+        return response()->jshon(['message' => 'Cassette created succesfully'], 200);
     }
 }
