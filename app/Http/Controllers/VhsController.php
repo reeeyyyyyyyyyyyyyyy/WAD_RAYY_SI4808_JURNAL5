@@ -16,10 +16,10 @@ class VhsController extends Controller
     public function index()
     {
         // ambil semua data vhs
-        // $vhss = ....
+        $vhss = vhss::all();
 
         // return koleksi vhs
-        // return ....
+        return VhssResource::collection($items); 
     }
 
     /**
@@ -30,22 +30,26 @@ class VhsController extends Controller
     {
         // Request body berisi title, director dan year
         $validator = Validator::make($request->all(), [
-            
+            'title' => 'required',
+            'director' => 'required',
+            'year' => 'required',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
-                // 'success' => false,
-                // 'errors' => ....
+                'success' => 'sukses',
+                'errors' => $validator->errors()
             ], 422);
         }
 
         // Buat data vhs
-        // $vhs = ....
+        $vhs = Vhs::create($validator->validated());
 
         // return vhs yang dibuat sebagai resource
-        // return ....
-
+        return (new VhsResource($vhs))
+                ->additional(['massage' => 'Vhs created successfully'])
+                ->response()
+                ->setStatusCode(201);
     }
 
     /**
@@ -55,17 +59,16 @@ class VhsController extends Controller
     public function show(string $id)
     {
         // Cari data vhs berdasarkan ID
-        // $vhs = ....
-
+        $vhs = Vhs::find($id);
         if (!$vhs) {
-            return response()->json([
+            return response()->json(['massage' => 'Vhs not found'
                 // 'success' => false,
                 // 'message' => ....
             ], 404);
         }
 
         // return vhs sebagai resource
-        // return ....
+        return new VhsResource($vhs);
     }
 
     /**
@@ -76,14 +79,16 @@ class VhsController extends Controller
     {
         // Request body berisi title, director dan year
         $validator = Validator::make($request->all(), [
-            
+            'title' => 'required',
+            'director' => 'required',
+            'year' => 'required',
         ]);
 
         // Cari data vhs berdasarkan ID
-        // $vhs = ....
+        $vhs = Vhs::find($id);
 
         if (!$vhs) {
-            return response()->json([
+            return response()->json(['massage' => 'Vhs not found'
                 // 'success' => false,
                 // 'message' => ....
             ], 404);
@@ -91,17 +96,20 @@ class VhsController extends Controller
 
 
         if ($validator->fails()) {
-            return response()->json([
-                // 'success' => false,
+            return response()->json(['massage' => 'Please Check Your Request'
+                // 'success' => false, 
                 // 'errors' => ....
             ], 422);
         }
 
         // Update data vhs
-        // $vhs->....
+        $vhs->update($validator->validated());
 
         // return vhs yang diupdate sebagai resource
-        // return ....
+                return (new VhsResource($vhs))
+                ->additional(['massage' => 'Vhs Updated successfully'])
+                ->response()
+                ->setStatusCode(200);
     }
 
     /**
@@ -111,19 +119,19 @@ class VhsController extends Controller
     public function destroy(string $id)
     {
         // Cari data vhs berdasarkan ID
-        // $vhs = ....
+        $vhs = Vhs::find($id);
 
         if (!$vhs) {
-            return response()->json([
+            return response()->json(['massage' => 'Vhs not found'
                 // 'success' => false,
                 // 'message' => ....
             ], 404);
         }
 
-        // Hapus data vhs
-        // $vhs->....
+        // Hapus data vhs   
+        $vhs->delete();
 
         // return message sukses
-        // return ....
+        return response()->json(['massage' => 'Vhs deleted successfull'], 200);
     }
 }

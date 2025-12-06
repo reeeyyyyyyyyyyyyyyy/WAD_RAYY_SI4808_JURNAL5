@@ -16,19 +16,18 @@ use App\Http\Controllers\AuthController;
  * unprotected routes for user registration and login
  */
 
-
+Route::apiResource('vhs', VhsController::class);
 
 Route::middleware('auth:sanctum')->group(function () {
     /**
      * ============2================
      * user logout route
      */
-
     /**
      * ============4================
      * bluray API routes
      */
-
+    
     /**
      * ============5================
      * dvd API routes
@@ -44,7 +43,7 @@ Route::middleware('auth:sanctum')->group(function () {
      * ============7================
      * vhs API routes
      */
-
+    
     /**
      * ============8================
      * vinyl API routes
